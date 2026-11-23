@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Making the game · Wandering Astronaut</title>
+<meta name="description" content="How one person builds Wandering Astronaut: notes from the workbench on audio, art and code.">
+<meta name="theme-color" content="#050505">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Making Wandering Astronaut">
+<meta property="og:description" content="Notes from a one-person studio: how Mission Control's radio voice was built from a bedroom mic and some signal processing.">
+<meta property="og:image" content="https://qm-studios.github.io/assets/making/mission_control_radio_chain.jpg">
+<meta property="og:url" content="https://qm-studios.github.io/making-the-game/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#050505; --line:rgba(237,229,211,.12); --cream:#EDE5D3; --muted:#9a948a; --dim:#5f5a53;
+  --amber:#FFB547; --red:#E23B3B; --green:#8EE6A8;
+  --title:'Barlow Condensed',sans-serif; --mono:'IBM Plex Mono',monospace; --body:'IBM Plex Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--black);color:var(--cream);font-family:var(--body);font-weight:300;line-height:1.75;overflow-x:hidden}
+body::before{content:"";position:fixed;left:0;right:0;top:-30vh;height:70vh;z-index:-1;pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 0,rgba(226,59,59,.2),transparent 70%)}
+#stars{position:fixed;inset:0;z-index:-2;pointer-events:none}
+a{color:var(--amber);text-decoration:none}
+a:hover{color:var(--cream)}
+img,audio{max-width:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.narrow{max-width:760px}
+
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:22px 0;font-family:var(--mono);font-size:.78rem;letter-spacing:2px;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--line)}
+.bar a{color:var(--muted)}
+.bar a:hover{color:var(--amber)}
+.bar nav{display:flex;gap:22px}
+@media (max-width:640px){.bar nav{display:none}}
+
+.hero{padding:90px 0 40px}
+.pre{font-family:var(--mono);font-size:.78rem;letter-spacing:4px;color:var(--red);text-transform:uppercase}
+.hero h1{font-family:var(--title);font-weight:300;font-size:clamp(2.8rem,8vw,6rem);line-height:.95;letter-spacing:.12em;text-transform:uppercase;margin:16px 0 0}
+.hero h1 b{font-weight:700}
+.hero p{max-width:640px;font-size:1.2rem;color:#d8d1c2;margin:24px 0 0}
+
+.index{list-style:none;margin:40px 0 0;padding:0;border-top:1px solid var(--line);font-family:var(--mono)}
+.index li{border-bottom:1px solid var(--line)}
+.index a{display:grid;grid-template-columns:70px 1fr auto;gap:18px;align-items:baseline;padding:18px 0;color:var(--cream)}
+.index a:hover{color:var(--amber)}
+.index .n{color:var(--red);font-size:.85rem}
+.index .t{font-family:var(--title);font-weight:500;font-size:1.6rem;letter-spacing:.06em;text-transform:uppercase}
+.index .d{font-size:.75rem;letter-spacing:2px;color:var(--muted)}
+.index li.soon a{pointer-events:none;color:var(--dim)}
+.index li.soon .n{color:var(--dim)}
+@media (max-width:600px){.index a{grid-template-columns:40px 1fr}.index .d{display:none}}
+
+article{margin-top:120px}
+.art-h{border-top:1px solid var(--line);padding-top:16px}
+.art-h .meta{font-family:var(--mono);font-size:.75rem;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.art-h .meta b{color:var(--red);font-weight:500}
+.art-h h2{font-family:var(--title);font-weight:500;font-size:clamp(2.2rem,5.4vw,3.8rem);letter-spacing:.08em;text-transform:uppercase;line-height:1;margin:12px 0 0}
+.lede{font-size:1.25rem;color:#e6dfd0;margin:26px 0 0}
+article h3{font-family:var(--title);font-weight:700;font-size:1.7rem;letter-spacing:.06em;text-transform:uppercase;margin:56px 0 4px;color:var(--amber)}
+article h3 .k{font-family:var(--mono);font-weight:400;font-size:.8rem;letter-spacing:2px;color:var(--dim);margin-right:12px;vertical-align:middle}
+article p{margin:12px 0;color:#d8d1c2;font-size:1.08rem}
+article strong{color:var(--cream);font-weight:500}
+article ul{margin:12px 0;padding-left:0;list-style:none}
+article ul li{position:relative;padding-left:26px;margin:10px 0;color:#d8d1c2;font-size:1.05rem}
+article ul li::before{content:">";position:absolute;left:0;font-family:var(--mono);color:var(--red)}
+code{font-family:var(--mono);font-size:.92em;color:var(--green);background:rgba(142,230,168,.07);padding:1px 6px}
+pre{margin:18px 0;padding:18px 20px;background:#0b0d0b;border:1px solid rgba(142,230,168,.2);overflow-x:auto;font-family:var(--mono);font-size:.86rem;line-height:1.65;color:var(--green)}
+pre .c{color:var(--dim)}
+
+.listen{margin:30px 0;padding:20px 22px;border:1px solid rgba(255,181,71,.35);background:rgba(255,181,71,.04);display:grid;grid-template-columns:auto 1fr;gap:6px 20px;align-items:center}
+.listen .lab{grid-column:1/-1;font-family:var(--mono);font-size:.75rem;letter-spacing:2px;color:var(--amber);text-transform:uppercase}
+.listen q{font-family:var(--title);font-size:1.5rem;letter-spacing:.05em;color:var(--cream);quotes:"“" "”"}
+.listen audio{width:100%;min-width:220px}
+@media (max-width:640px){.listen{grid-template-columns:1fr}}
+
+figure.diagram{margin:40px auto;max-width:760px;border:1px solid var(--line)}
+figure.diagram img{display:block;width:100%;height:auto}
+figure.diagram figcaption{padding:10px 14px;font-family:var(--mono);font-size:.75rem;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;border-top:1px solid var(--line)}
+
+.tally{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:36px 0 0}
+.tally div{border:1px solid var(--line);padding:16px;text-align:center}
+.tally b{display:block;font-family:var(--title);font-weight:700;font-size:2.4rem;color:var(--amber);line-height:1}
+.tally span{font-family:var(--mono);font-size:.72rem;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+
+.back{margin:90px 0 0;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:.8rem;letter-spacing:2px;text-transform:uppercase}
+footer{border-top:1px solid var(--line);margin-top:70px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:26px 24px;font-family:var(--mono);font-size:.72rem;letter-spacing:2px;color:var(--dim);text-transform:uppercase}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true" data-tints="237,229,211|255,255,255" data-density="5200" data-speed="0.35"></canvas>
+
+<div class="wrap">
+<header class="bar">
+<a href="../wandering-astronaut/">← Wandering Astronaut</a>
+<nav><a href="../">QM Studios</a><a href="#mission-control-voice">Mission Control</a></nav>
+<span>WORKBENCH LOG</span>
+</header>
+
+<section class="hero">
+<span class="pre">Wandering Astronaut · behind the scenes</span>
+<h1>Making <b>the game</b></h1>
+<p>Notes from a one-person studio: how the sounds, systems and spaces of Wandering Astronaut actually get built. No studio, no budget, mostly maths.</p>
+<ul class="index">
+<li><a href="#mission-control-voice"><span class="n">01</span><span class="t">Mission Control's radio voice</span><span class="d">Audio · Nov 2026</span></a></li>
+<li class="soon"><a href="#" tabindex="-1" aria-disabled="true"><span class="n">02</span><span class="t">More from the workbench</span><span class="d">Coming soon</span></a></li>
+</ul>
+</section>
+
+<article id="mission-control-voice" class="narrow">
+<div class="art-h">
+<div class="meta"><b>01</b> · Audio · November 2026</div>
+<h2>Mission Control's radio voice</h2>
+</div>
+<p class="lede">Every voice in Wandering Astronaut is mine, including Mission Control, the voice crackling over the radio when you wake up. But a clean mic recording sounds nothing like a transmission from home. So instead of reaching for a plugin, I built the radio from scratch with ffmpeg and a little Python.</p>
+
+<div class="listen">
+<span class="lab">▶ Hear the result · captured in-game</span>
+<q>FGRYYNE, this is Mission Control.</q>
+<audio controls preload="none" src="../media/mc_line_01.m4a">Your browser can't play this clip.</audio>
+</div>
+
+<figure class="diagram">
+<a href="../assets/making/mission_control_radio_chain.jpg"><img src="../assets/making/mission_control_radio_chain.jpg" alt="Diagram of the Mission Control voice chain. Stage 1 in ffmpeg: raw mic take, band-pass 300 Hz to 3.4 kHz, plus 9 dB at 1.8 kHz, compressor 10 to 1, clip twice, band-pass again. Stage 2 in Python: static, crackle, key-up click, squelch and interference whine, mixed through one band-pass and tanh saturation. A spectrum plot shows the raw voice's wide spectrum cut down to the 300 Hz to 3.4 kHz band with a peak at 1.8 kHz."></a>
+<figcaption>The full signal chain · tap to enlarge</figcaption>
+</figure>
+
+<h3><span class="k">STEP 1</span>Squeeze it into the radio band</h3>
+<p>Voice radios and old phone lines only carry roughly <strong>300 Hz to 3.4 kHz</strong>, the so-called telephone band. That narrow window is most of what makes a voice sound "transmitted". I stack three high-pass filters at 300 Hz and three low-pass filters at 3.4 kHz, which works out to a steep band-pass.</p>
+<p>Look at the signal's spectrum and the effect is obvious: everything outside that window falls away. The warmth of the low end and the air on top are gone, and what's left sounds small and far away.</p>
+
+<h3><span class="k">STEP 2</span>Make it bite</h3>
+<ul>
+<li><strong>Presence peak:</strong> a +9 dB boost around 1.8 kHz gives the nasal, cutting quality of a radio speaker.</li>
+<li><strong>Heavy compression:</strong> 10:1 with a fast 2 ms attack flattens every word to the same loudness, the way radio hardware does.</li>
+<li><strong>Clip it twice:</strong> a hard clip, then a soft arctan clip. Cheap radio hardware distorts, so mine does too.</li>
+<li><strong>Band-pass again:</strong> clipping creates new harmonics outside the band, so one more pass cleans them up.</li>
+</ul>
+<pre><span class="c"># stage 1: the whole voice chain is one ffmpeg filter graph</span>
+highpass=f=300 ×3, lowpass=f=3400 ×3,
+equalizer=f=1800:t=q:w=1.4:g=9,
+acompressor=threshold=-32dB:ratio=10:attack=2:release=60:makeup=14,
+volume=6dB,
+asoftclip=type=hard:threshold=0.5,
+asoftclip=type=atan:param=2,
+highpass=f=300, lowpass=f=3400</pre>
+
+<h3><span class="k">STEP 3</span>Build the radio itself, in code</h3>
+<p>None of the radio noise is a sound sample. Every element is generated in Python with numpy and scipy:</p>
+<ul>
+<li><strong>Static bed:</strong> white noise through a 4th-order Butterworth band-pass, its volume wobbling with two slow sine waves (3.1 Hz and 0.7 Hz) so the static flutters instead of hissing evenly.</li>
+<li><strong>Crackle:</strong> tiny 2–8 ms bursts of noise with an exponential decay, landing at Poisson-random times: dense as the channel opens and closes, occasional under the voice.</li>
+<li><strong>Key-up click:</strong> a 25 ms burst just before the voice, like a mic button being pressed.</li>
+<li><strong>Squelch:</strong> a 350 ms burst of high-band noise (1.5–3.4 kHz) as the transmission drops.</li>
+<li><strong>Interference whine:</strong> a short, falling, Hann-windowed sine sweep at the very start.</li>
+</ul>
+<pre><span class="c"># crackle: short noise bursts with exponential decay, at Poisson-random times</span>
+def pops(start, end, rate, amp):
+    s, e = int(start*sr), int(end*sr)
+    for p in rng.integers(s, e, size=rng.poisson(rate*(end-start))):
+        L = int(rng.uniform(0.0015, 0.008)*sr)
+        out[p:p+L] += rng.standard_normal(L) * np.exp(-np.linspace(0, 6, L)) * amp</pre>
+
+<h3><span class="k">STEP 4</span>One broken speaker</h3>
+<p>Finally, voice and noise go through a last band-pass and <code>tanh</code> saturation <em>together</em>, so they sound like they came out of the same piece of hardware rather than being layered on top of each other. Each line uses a different random seed, so no two transmissions crackle the same way.</p>
+
+<div class="tally">
+<div><b>0</b><span>Sound samples</span></div>
+<div><b>0</b><span>Plugins</span></div>
+<div><b>0</b><span>AI</span></div>
+</div>
+<p style="margin-top:22px">Just one voice, a bedroom mic and some maths. You can hear it in context in <a href="../wandering-astronaut/#opening">the opening scene</a>.</p>
+
+<div class="back">
+<a href="../wandering-astronaut/">← Back to Wandering Astronaut</a>
+<a href="https://instagram.com/qm_studios__">More on Instagram ↗</a>
+</div>
+</article>
+</div>
+
+<footer><div class="wrap"><span>Making the game · <a href="../">QM Studios</a></span><span>© 2026 QM Studios</span></div></footer>
+<script src="../assets/stars.js"></script>
+</body>
+</html>

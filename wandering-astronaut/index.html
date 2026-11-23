@@ -121,6 +121,14 @@ img,video{max-width:100%}
 .log time{display:block;font-size:.75rem;letter-spacing:2px;color:var(--muted)}
 .log p{margin:2px 0 0;font-family:var(--body);font-size:1.05rem;color:#d8d1c2}
 
+.mk{display:grid;grid-template-columns:260px 1fr;gap:28px;align-items:center;padding:18px;border:1px solid var(--line);color:var(--cream);transition:border-color .3s}
+.mk:hover{border-color:var(--amber);color:var(--cream)}
+.mk img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;border:1px solid var(--line)}
+.mk .d{font-family:var(--mono);font-size:.72rem;letter-spacing:2px;color:var(--red)}
+.mk h3{margin:6px 0 6px;font-family:var(--title);font-weight:500;font-size:1.9rem;letter-spacing:.06em;text-transform:uppercase;line-height:1.05}
+.mk p{margin:0 0 10px;color:var(--muted)}
+.mk .go{font-family:var(--mono);font-size:.8rem;letter-spacing:2px;color:var(--amber);text-transform:uppercase}
+@media (max-width:700px){.mk{grid-template-columns:1fr}}
 .end{text-align:center;padding:90px 0 40px}
 .end .pre{font-family:var(--mono);font-size:.78rem;letter-spacing:4px;color:var(--red)}
 .end p.q{font-family:var(--title);font-weight:300;font-size:clamp(1.6rem,4vw,2.6rem);letter-spacing:.1em;text-transform:uppercase;margin:16px 0 8px}
@@ -140,7 +148,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 <div class="wrap">
 <header class="bar">
 <a href="../">← QM Studios</a>
-<nav><a href="#opening">Watch</a><a href="#briefing">Briefing</a><a href="#art-pass">Art pass</a><a href="#log">Log</a></nav>
+<nav><a href="#opening">Watch</a><a href="#briefing">Briefing</a><a href="#art-pass">Art pass</a><a href="#log">Log</a><a href="../making-the-game/">Making of</a></nav>
 <span class="rec">FGRYYNE · DECK 1</span>
 </header>
 
@@ -224,6 +232,14 @@ Your browser can't play this video. <a href="../media/opening_scene.mp4">Downloa
 <div class="now"><time>NOV 2026 · NOW</time><p>Art pass underway: exterior done, interiors next.</p></div>
 <div class="next"><time>COMING SOON</time><p>Steam store page for the full game (PC), and Chapter 1: Awakening free on itch.io.</p></div>
 </div>
+</section>
+
+<section class="sec reveal" id="making">
+<div class="sec-h"><span class="n">07</span><h2>Making the game</h2><span class="meta">Workbench log</span></div>
+<a class="mk" href="../making-the-game/#mission-control-voice">
+<img src="../assets/making/mission_control_radio_chain.jpg" alt="Diagram of the Mission Control radio voice signal chain">
+<div><span class="d">01 · AUDIO · NOV 2026</span><h3>Mission Control's radio voice</h3><p>How a bedroom mic recording becomes a crackling transmission: band-pass filters, clipping and noise generated in code. No samples, no plugins, no AI.</p><span class="go">Read the breakdown →</span></div>
+</a>
 </section>
 
 <section class="end reveal">
