@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Making the game · Wandering Astronaut</title>
-<meta name="description" content="How one person builds Wandering Astronaut: notes from the workbench on audio, art and code.">
+<meta name="description" content="How one person builds Wandering Astronaut: notes from the workbench on spacewalks, audio, art and code.">
 <meta name="theme-color" content="#050505">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Making Wandering Astronaut">
@@ -84,6 +84,19 @@ figure.diagram{margin:40px auto;max-width:760px;border:1px solid var(--line)}
 figure.diagram img{display:block;width:100%;height:auto}
 figure.diagram figcaption{padding:10px 14px;font-family:var(--mono);font-size:.75rem;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;border-top:1px solid var(--line)}
 
+.tags{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.tags li{font-family:var(--mono);font-size:.7rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);padding:2px 10px}
+.tags li::before{content:"#";color:var(--red);margin-right:2px}
+article ul.tags li{padding:2px 10px;margin:0;font-size:.7rem;color:var(--muted)}
+article ul.tags li::before{position:static;content:"#";color:var(--red)}
+figure.ph{margin:34px 0;border:1px dashed rgba(255,181,71,.45);background:repeating-linear-gradient(135deg,rgba(255,181,71,.03) 0 14px,transparent 14px 28px);aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px;position:relative}
+figure.ph .ph-k{font-family:var(--mono);font-size:.7rem;letter-spacing:3px;color:var(--amber)}
+figure.ph .ph-t{font-family:var(--title);font-size:1.35rem;letter-spacing:.04em;color:var(--cream);max-width:520px}
+figure.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font-family:var(--mono);font-size:.68rem;letter-spacing:1px;color:var(--dim);border-top:1px dashed rgba(255,181,71,.25)}
+.cta-box{margin:46px 0 0;padding:22px 24px;border:1px solid rgba(255,181,71,.4);background:rgba(255,181,71,.05)}
+.cta-box p{margin:0 0 14px}
+.btn-a{display:inline-block;padding:11px 22px;font-family:var(--mono);font-size:.78rem;letter-spacing:3px;text-transform:uppercase;color:var(--amber);border:1px solid var(--amber)}
+.btn-a:hover{background:var(--amber);color:var(--black)}
 .tally{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:36px 0 0}
 .tally div{border:1px solid var(--line);padding:16px;text-align:center}
 .tally b{display:block;font-family:var(--title);font-weight:700;font-size:2.4rem;color:var(--amber);line-height:1}
@@ -100,19 +113,78 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 <div class="wrap">
 <header class="bar">
 <a href="../wandering-astronaut/">← Wandering Astronaut</a>
-<nav><a href="../">QM Studios</a><a href="#mission-control-voice">Mission Control</a></nav>
+<nav><a href="../">QM Studios</a><a href="#walking-on-the-hull">Spacewalk</a><a href="#mission-control-voice">Mission Control</a></nav>
 <span>WORKBENCH LOG</span>
 </header>
 
-<section class="hero">
+<section class="hero" id="top">
 <span class="pre">Wandering Astronaut · behind the scenes</span>
 <h1>Making <b>the game</b></h1>
 <p>Notes from a one-person studio: how the sounds, systems and spaces of Wandering Astronaut actually get built. No studio, no budget, mostly maths.</p>
 <ul class="index">
+<li><a href="#walking-on-the-hull"><span class="n">02</span><span class="t">Walking on the hull</span><span class="d">Gameplay · Dec 2026</span></a></li>
 <li><a href="#mission-control-voice"><span class="n">01</span><span class="t">Mission Control's radio voice</span><span class="d">Audio · Nov 2026</span></a></li>
-<li class="soon"><a href="#" tabindex="-1" aria-disabled="true"><span class="n">02</span><span class="t">More from the workbench</span><span class="d">Coming soon</span></a></li>
+<li class="soon"><a href="#" tabindex="-1" aria-disabled="true"><span class="n">03</span><span class="t">More from the workbench</span><span class="d">Coming soon</span></a></li>
 </ul>
 </section>
+
+<article id="walking-on-the-hull" class="narrow">
+<div class="art-h">
+<div class="meta"><b>02</b> · Gameplay · December 2026 · Chapter 2 greybox</div>
+<h2>Walking on the hull</h2>
+<ul class="tags" aria-label="Tags"><li>spacewalk</li><li>physics</li><li>movement</li><li>audio</li><li>lighting</li><li>godot</li></ul>
+</div>
+<p class="lede">At some point in Wandering Astronaut you leave the ship. The easy version of that is a level with low gravity and a nice skybox. I wanted the other version: something that feels like a real EVA, where every movement is deliberate and the void is never more than one mistake away. Here's what that took, and where realism had to bend.</p>
+
+<figure class="diagram">
+<a href="../assets/making/spacewalk_devlog.jpg"><img src="../assets/making/spacewalk_devlog.jpg" alt="Illustration of two astronauts on a ship's hull split by a hard sun and shadow line. One stands on top, clipped on with two tether hooks; the other walks upside down along the shadowed underside. Below, five problems: there is no down, Newton never lets go, every action has a reaction, space is silent, and light has no mercy."></a>
+<figcaption>The five problems of a real spacewalk · tap to enlarge</figcaption>
+</figure>
+
+<h3><span class="k">PROBLEM 1</span>No floor, so the hull becomes one</h3>
+<p>Game engines are built around a floor. Your character stands on something, gravity pulls one way, and the camera always knows which way is up. Outside the ship, none of that is true.</p>
+<p>So the astronaut wears <strong>magnetic boots</strong>, and movement was rewritten so that "down" is simply whichever hull plate is under your feet. Walk to the edge of the ship and you don't fall off: you step over it and keep walking down the side, then along the underside, upside down, with the stars below you.</p>
+<figure class="ph" data-alt="First-person view walking over the edge of the ship's hull, the horizon rotating as the player steps onto the side of the ship">
+<span class="ph-k">GIF</span>
+<span class="ph-t">[GIF: walking over the hull's edge onto the side of the ship]</span>
+<figcaption>Alt: first-person view walking over the edge of the ship's hull, the horizon rotating as the player steps onto the side of the ship.</figcaption>
+</figure>
+
+<h3><span class="k">PROBLEM 2</span>Two hooks, never both off</h3>
+<p>Push off something in space and nothing brings you back. Real astronauts deal with that by never being untethered, and the game borrows the same discipline. You carry a rope with <strong>two hooks</strong>: clip the one ahead, then release the one behind. Never both off at once.</p>
+<p>Between clips, you're holding the rope by hand. Let go for too long and the ship's slow roll starts peeling your boots off the hull, until you're drifting away from it. The only two numbers on your visor are <strong>suit temperature</strong> and <strong>rope length</strong>, and the second one matters more than it looks.</p>
+
+<h3><span class="k">PROBLEM 3</span>Standing still is a feature</h3>
+<p>On a real spacewalk, turning a stubborn bolt can turn <em>you</em> instead, because there's nothing to push against. That's why astronauts lock their feet into foot restraints before doing any real work.</p>
+<p>In the game, the magnetic boots double as those restraints. They're the only reason you can stand in one place, brace, and repair a dead thruster without spinning off the hull.</p>
+
+<h3><span class="k">PROBLEM 4</span>Sound only through the suit</h3>
+<p>There's no air outside to carry sound. When the airlock depressurises, the ship's noise drains away until all that's left is what reaches you through the suit: your own breathing and the hum of life support. Both are generated in code, like the rest of the game's audio.</p>
+<p>The breathing isn't just ambience. When you unclip from the rope, it quickens.</p>
+
+<h3><span class="k">PROBLEM 5</span>One star, no mercy</h3>
+<p>With no atmosphere to scatter it, sunlight doesn't soften. There's blinding light on one side of the hull and pitch black on the other, with almost nothing in between. The ship slowly rolls, so that hard shadow line sweeps across the hull as you work.</p>
+<p>And your suit overheats in direct sun. So you end up planning your route like a real EVA crew would: moving from shadow to shadow, watching the line come towards you.</p>
+<figure class="ph" data-alt="The ship's hull split by a hard shadow line, one half in blinding sunlight and the other in total darkness">
+<span class="ph-k">IMAGE</span>
+<span class="ph-t">[IMAGE: the shadow line crossing the hull]</span>
+<figcaption>Alt: the ship's hull split by a hard shadow line, one half in blinding sunlight and the other in total darkness.</figcaption>
+</figure>
+
+<h3><span class="k">THE HARD PART</span>Realistic vs. fun</h3>
+<p>None of the maths was the hardest part. The hardest part was finding the line where realistic stops being fun. Real EVAs are slow, careful and procedural. A game has to take that slowness and make it feel <strong>tense</strong> rather than <strong>tedious</strong>: every clip, every step into sunlight, every second off the rope should feel like a decision.</p>
+<p>All of this is built and playable in the Chapter 2 greybox. The art pass comes later. More soon.</p>
+
+<div class="cta-box">
+<p><strong>Want to see it in motion?</strong> Follow the build on Instagram for clips as the spacewalk gets its art pass. The Steam page is coming soon.</p>
+<a class="btn-a" href="https://instagram.com/qm_studios__">Follow @qm_studios__ ↗</a>
+</div>
+
+<div class="back">
+<a href="#top">↑ All entries</a>
+<a href="../wandering-astronaut/">Wandering Astronaut →</a>
+</div>
+</article>
 
 <article id="mission-control-voice" class="narrow">
 <div class="art-h">

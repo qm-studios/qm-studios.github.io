@@ -123,6 +123,9 @@ img,video{max-width:100%}
 
 .mk{display:grid;grid-template-columns:260px 1fr;gap:28px;align-items:center;padding:18px;border:1px solid var(--line);color:var(--cream);transition:border-color .3s}
 .mk:hover{border-color:var(--amber);color:var(--cream)}
+.mk-ph{aspect-ratio:4/3;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 40%,rgba(255,181,71,.25),transparent 45%),linear-gradient(115deg,#1a1a1c 50%,#050505 50%)}
+.mk-ph span{font-family:var(--title);font-weight:700;font-size:2.4rem;letter-spacing:.3em;color:var(--cream);opacity:.85}
+#making .mk+.mk{margin-top:14px}
 .mk img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;border:1px solid var(--line)}
 .mk .d{font-family:var(--mono);font-size:.72rem;letter-spacing:2px;color:var(--red)}
 .mk h3{margin:6px 0 6px;font-family:var(--title);font-weight:500;font-size:1.9rem;letter-spacing:.06em;text-transform:uppercase;line-height:1.05}
@@ -236,6 +239,10 @@ Your browser can't play this video. <a href="../media/opening_scene.mp4">Downloa
 
 <section class="sec reveal" id="making">
 <div class="sec-h"><span class="n">07</span><h2>Making the game</h2><span class="meta">Workbench log</span></div>
+<a class="mk" href="../making-the-game/#walking-on-the-hull">
+<img src="../assets/making/spacewalk_devlog.jpg" alt="Illustration of astronauts walking on the ship's hull, one upside down on the underside">
+<div><span class="d">02 · GAMEPLAY · DEC 2026</span><h3>Walking on the hull</h3><p>Magnetic boots, two-hook tethers and a sun that overheats your suit: building a spacewalk that feels like a real EVA.</p><span class="go">Read the devlog →</span></div>
+</a>
 <a class="mk" href="../making-the-game/#mission-control-voice">
 <img src="../assets/making/mission_control_radio_chain.jpg" alt="Diagram of the Mission Control radio voice signal chain">
 <div><span class="d">01 · AUDIO · NOV 2026</span><h3>Mission Control's radio voice</h3><p>How a bedroom mic recording becomes a crackling transmission: band-pass filters, clipping and noise generated in code. No samples, no plugins, no AI.</p><span class="go">Read the breakdown →</span></div>
